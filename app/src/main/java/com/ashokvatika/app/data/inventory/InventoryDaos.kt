@@ -1,6 +1,7 @@
 package com.ashokvatika.app.data.inventory
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -17,6 +18,9 @@ interface PlantDao {
 
     @Update
     suspend fun update(item: PlantEntity)
+
+    @Delete
+    suspend fun delete(item: PlantEntity)
 }
 
 @Dao
@@ -29,6 +33,9 @@ interface PotDao {
 
     @Update
     suspend fun update(item: PotEntity)
+
+    @Delete
+    suspend fun delete(item: PotEntity)
 }
 
 @Dao
@@ -41,6 +48,9 @@ interface SoilDao {
 
     @Update
     suspend fun update(item: SoilEntity)
+
+    @Delete
+    suspend fun delete(item: SoilEntity)
 }
 
 @Dao
@@ -53,4 +63,7 @@ interface FertilizerDao {
 
     @Update
     suspend fun update(item: FertilizerEntity)
+
+    @Delete
+    suspend fun delete(item: FertilizerEntity)
 }

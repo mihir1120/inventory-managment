@@ -60,9 +60,9 @@ private val DashboardDraftSaver: Saver<DashboardDraft, List<Any?>> = Saver(
             it.vendorName,
             it.vendorPhone,
             it.vendorEmail,
-            it.vendorAddress,
-            it.vendorWebsite,
             it.selectedDateMillis,
+            it.vendorPrice,
+            it.sellingPrice,
             it.photoUri,
             it.saveStamp,
             it.saveResultLabel
@@ -78,9 +78,9 @@ private val DashboardDraftSaver: Saver<DashboardDraft, List<Any?>> = Saver(
             vendorName = it[5] as String,
             vendorPhone = it[6] as String,
             vendorEmail = it[7] as String,
-            vendorAddress = it[8] as String,
-            vendorWebsite = it[9] as String,
-            selectedDateMillis = it[10] as Long,
+            selectedDateMillis = it[8] as Long,
+            vendorPrice = it[9] as Double,
+            sellingPrice = it[10] as Double,
             photoUri = it[11] as String?,
             saveStamp = it[12] as String,
             saveResultLabel = it[13] as String?
@@ -126,6 +126,21 @@ private fun AshokvatikaApp() {
         currentScreen = AppScreen.Editor
     }
 
+    fun hasIncompleteDraft(): Boolean {
+        return dashboardDraft.id == 0 && (
+            dashboardDraft.productTitle != "Product Name" ||
+            dashboardDraft.batch != 0 ||
+            dashboardDraft.sale != 0 ||
+            dashboardDraft.rent != 0 ||
+            dashboardDraft.vendorName != "Vendor" ||
+            dashboardDraft.vendorPhone.isNotBlank() ||
+            dashboardDraft.vendorEmail.isNotBlank() ||
+            dashboardDraft.vendorPrice != 0.0 ||
+            dashboardDraft.sellingPrice != 0.0 ||
+            dashboardDraft.photoUri != null
+        )
+    }
+
     fun openExistingItem(item: InventoryRecord) {
         dashboardDraft = item.toDashboardDraft()
         currentScreen = AppScreen.Editor
@@ -140,6 +155,15 @@ private fun AshokvatikaApp() {
         }
         dashboardDraft = DashboardDraft()
         currentScreen = AppScreen.InventoryList
+    }
+
+    fun deleteInventoryItem(item: InventoryRecord) {
+        when (currentModule) {
+            InventoryModule.Plants -> plantsViewModel.deleteItem(item)
+            InventoryModule.Supplies -> fertilizersViewModel.deleteItem(item)
+            InventoryModule.Tools -> soilViewModel.deleteItem(item)
+            InventoryModule.Pots -> potsViewModel.deleteItem(item)
+        }
     }
 
     val currentModuleTitle = when (currentModule) {
@@ -179,6 +203,7 @@ private fun AshokvatikaApp() {
                 AppScreen.InventoryList -> InventoryListScreen(
                     title = currentModuleTitle,
                     items = currentModuleItems,
+                    incompleteDraft = dashboardDraft.takeIf { hasIncompleteDraft() },
                     onLogout = {
                         dashboardDraft = DashboardDraft()
                         currentScreen = AppScreen.Login
@@ -188,7 +213,9 @@ private fun AshokvatikaApp() {
                         currentScreen = AppScreen.MainDashboard
                     },
                     onAddItem = { openNewEditor() },
-                    onItemClick = { openExistingItem(it) }
+                    onItemClick = { openExistingItem(it) },
+                    onDeleteItem = ::deleteInventoryItem,
+                    onIncompleteDraftClick = { currentScreen = AppScreen.Editor }
                 )
 
                 AppScreen.Editor -> DashboardScreen(
@@ -200,7 +227,6 @@ private fun AshokvatikaApp() {
                     draft = dashboardDraft,
                     onDraftChange = { dashboardDraft = it },
                     onBack = {
-                        dashboardDraft = DashboardDraft()
                         currentScreen = AppScreen.InventoryList
                     }
                 )
@@ -218,9 +244,9 @@ private fun InventoryRecord.toDashboardDraft(): DashboardDraft = DashboardDraft(
     vendorName = vendor.ifBlank { "Vendor" },
     vendorPhone = vendorPhone,
     vendorEmail = vendorEmail,
-    vendorAddress = vendorAddress,
-    vendorWebsite = vendorWebsite,
     selectedDateMillis = parseStorageDate(date),
+    vendorPrice = unitPrice,
+    sellingPrice = totalPrice,
     photoUri = photoUri,
     saveStamp = "save",
     saveResultLabel = null
@@ -231,4 +257,3 @@ private fun parseStorageDate(value: String): Long {
         SimpleDateFormat("dd-MM-yy", Locale.getDefault()).parse(value)?.time
     }.getOrNull() ?: System.currentTimeMillis()
 }
-

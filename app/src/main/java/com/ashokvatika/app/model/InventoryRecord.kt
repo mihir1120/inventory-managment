@@ -14,7 +14,9 @@ data class InventoryRecord(
     val batch: Int,
     val sale: Int,
     val rent: Int,
-    val qtn: Int
+    val qtn: Int,
+    val unitPrice: Double = 0.0,
+    val totalPrice: Double = 0.0
 ) {
     val stock: Int
         get() = (batch - sale - rent).coerceAtLeast(0)

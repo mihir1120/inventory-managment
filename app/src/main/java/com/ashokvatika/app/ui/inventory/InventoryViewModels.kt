@@ -22,6 +22,7 @@ class PlantsViewModel(application: Application) : AndroidViewModel(application) 
 
     fun addItem(item: InventoryRecord) = viewModelScope.launch { repository.add(item) }
     fun updateItem(item: InventoryRecord) = viewModelScope.launch { repository.update(item) }
+    fun deleteItem(item: InventoryRecord) = viewModelScope.launch { repository.delete(item) }
 }
 
 class PotsViewModel(application: Application) : AndroidViewModel(application) {
@@ -30,6 +31,7 @@ class PotsViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addItem(item: InventoryRecord) = viewModelScope.launch { repository.add(item) }
     fun updateItem(item: InventoryRecord) = viewModelScope.launch { repository.update(item) }
+    fun deleteItem(item: InventoryRecord) = viewModelScope.launch { repository.delete(item) }
 }
 
 class SoilViewModel(application: Application) : AndroidViewModel(application) {
@@ -38,6 +40,7 @@ class SoilViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addItem(item: InventoryRecord) = viewModelScope.launch { repository.add(item) }
     fun updateItem(item: InventoryRecord) = viewModelScope.launch { repository.update(item) }
+    fun deleteItem(item: InventoryRecord) = viewModelScope.launch { repository.delete(item) }
 }
 
 class FertilizersViewModel(application: Application) : AndroidViewModel(application) {
@@ -46,6 +49,7 @@ class FertilizersViewModel(application: Application) : AndroidViewModel(applicat
 
     fun addItem(item: InventoryRecord) = viewModelScope.launch { repository.add(item) }
     fun updateItem(item: InventoryRecord) = viewModelScope.launch { repository.update(item) }
+    fun deleteItem(item: InventoryRecord) = viewModelScope.launch { repository.delete(item) }
 }
 
 inline fun <reified T : ViewModel> inventoryViewModelFactory(application: Application, crossinline creator: (Application) -> T): ViewModelProvider.Factory =

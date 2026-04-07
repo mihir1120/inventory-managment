@@ -16,6 +16,10 @@ class PlantsRepository(
     suspend fun update(item: InventoryRecord) {
         dao.update(item.toPlantEntity())
     }
+
+    suspend fun delete(item: InventoryRecord) {
+        dao.delete(item.toPlantEntity())
+    }
 }
 
 class PotsRepository(
@@ -29,6 +33,10 @@ class PotsRepository(
 
     suspend fun update(item: InventoryRecord) {
         dao.update(item.toPotEntity())
+    }
+
+    suspend fun delete(item: InventoryRecord) {
+        dao.delete(item.toPotEntity())
     }
 }
 
@@ -44,6 +52,10 @@ class SoilRepository(
     suspend fun update(item: InventoryRecord) {
         dao.update(item.toSoilEntity())
     }
+
+    suspend fun delete(item: InventoryRecord) {
+        dao.delete(item.toSoilEntity())
+    }
 }
 
 class FertilizersRepository(
@@ -57,5 +69,9 @@ class FertilizersRepository(
 
     suspend fun update(item: InventoryRecord) {
         dao.update(item.toFertilizerEntity())
+    }
+
+    suspend fun delete(item: InventoryRecord) {
+        dao.delete(item.toFertilizerEntity())
     }
 }

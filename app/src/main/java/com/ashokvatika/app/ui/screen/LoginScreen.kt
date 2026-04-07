@@ -67,7 +67,7 @@ import kotlinx.coroutines.launch
 
 private const val ValidUsername = "admin"
 private const val ValidPassword = "123"
-private const val PrivacyContactEmail = "info.crbons@mail.com"
+private const val PrivacyContactEmail = "team@brandandstock.com"
 
 private val PrivacyPolicyText = """
 Ashokvatika Privacy Policy

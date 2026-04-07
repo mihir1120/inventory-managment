@@ -19,7 +19,9 @@ data class PlantEntity(
     val batch: Int,
     val sale: Int,
     val rent: Int,
-    val qtn: Int
+    val qtn: Int,
+    val unitPrice: Double,
+    val totalPrice: Double
 )
 
 @Entity(tableName = "pots")
@@ -37,7 +39,9 @@ data class PotEntity(
     val batch: Int,
     val sale: Int,
     val rent: Int,
-    val qtn: Int
+    val qtn: Int,
+    val unitPrice: Double,
+    val totalPrice: Double
 )
 
 @Entity(tableName = "soil")
@@ -55,7 +59,9 @@ data class SoilEntity(
     val batch: Int,
     val sale: Int,
     val rent: Int,
-    val qtn: Int
+    val qtn: Int,
+    val unitPrice: Double,
+    val totalPrice: Double
 )
 
 @Entity(tableName = "fertilizers")
@@ -73,15 +79,17 @@ data class FertilizerEntity(
     val batch: Int,
     val sale: Int,
     val rent: Int,
-    val qtn: Int
+    val qtn: Int,
+    val unitPrice: Double,
+    val totalPrice: Double
 )
 
-fun PlantEntity.toRecord(): InventoryRecord = InventoryRecord(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn)
-fun PotEntity.toRecord(): InventoryRecord = InventoryRecord(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn)
-fun SoilEntity.toRecord(): InventoryRecord = InventoryRecord(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn)
-fun FertilizerEntity.toRecord(): InventoryRecord = InventoryRecord(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn)
+fun PlantEntity.toRecord(): InventoryRecord = InventoryRecord(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn, unitPrice, totalPrice)
+fun PotEntity.toRecord(): InventoryRecord = InventoryRecord(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn, unitPrice, totalPrice)
+fun SoilEntity.toRecord(): InventoryRecord = InventoryRecord(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn, unitPrice, totalPrice)
+fun FertilizerEntity.toRecord(): InventoryRecord = InventoryRecord(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn, unitPrice, totalPrice)
 
-fun InventoryRecord.toPlantEntity(): PlantEntity = PlantEntity(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn)
-fun InventoryRecord.toPotEntity(): PotEntity = PotEntity(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn)
-fun InventoryRecord.toSoilEntity(): SoilEntity = SoilEntity(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn)
-fun InventoryRecord.toFertilizerEntity(): FertilizerEntity = FertilizerEntity(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn)
+fun InventoryRecord.toPlantEntity(): PlantEntity = PlantEntity(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn, unitPrice, totalPrice)
+fun InventoryRecord.toPotEntity(): PotEntity = PotEntity(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn, unitPrice, totalPrice)
+fun InventoryRecord.toSoilEntity(): SoilEntity = SoilEntity(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn, unitPrice, totalPrice)
+fun InventoryRecord.toFertilizerEntity(): FertilizerEntity = FertilizerEntity(id, title, vendor, vendorPhone, vendorEmail, vendorAddress, vendorWebsite, imageLayout, date, photoUri, batch, sale, rent, qtn, unitPrice, totalPrice)
