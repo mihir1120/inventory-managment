@@ -1,5 +1,6 @@
 package com.ashokvatika.app.ui.screen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -83,11 +84,11 @@ private val ListDanger = Color(0xFFE05555)
 private val ListCardTop = Color(0xFFF7BF77)
 private val ListCardBottom = Color(0xFFEA964D)
 private val ListFont = FontFamily.SansSerif
-private val ListHeaderTween = tween<Float>(durationMillis = 1200, easing = LinearOutSlowInEasing)
-private val ListHeaderOffsetTween = tween<Float>(durationMillis = 1200, easing = LinearOutSlowInEasing)
-private val ListControlFadeTween = tween<Float>(durationMillis = 2000, easing = LinearOutSlowInEasing)
-private val ActionStripTween = tween<Float>(durationMillis = 1200, easing = LinearOutSlowInEasing)
-private val CascadeTween = tween<Float>(durationMillis = 650, easing = LinearOutSlowInEasing)
+private val ListHeaderTween = tween<Float>(durationMillis = 900, easing = LinearOutSlowInEasing)
+private val ListHeaderOffsetTween = tween<Float>(durationMillis = 900, easing = LinearOutSlowInEasing)
+private val ListControlFadeTween = tween<Float>(durationMillis = 1700, easing = LinearOutSlowInEasing)
+private val ActionStripTween = tween<Float>(durationMillis = 900, easing = LinearOutSlowInEasing)
+private val CascadeTween = tween<Float>(durationMillis = 350, easing = LinearOutSlowInEasing)
 
 @Composable
 fun InventoryListScreen(
@@ -99,6 +100,7 @@ fun InventoryListScreen(
     onAddItem: () -> Unit,
     onItemClick: (InventoryRecord) -> Unit,
     onDeleteItem: (InventoryRecord) -> Unit,
+    onDeleteIncompleteDraft: () -> Unit = {},
     onIncompleteDraftClick: () -> Unit = {}
 ) {
     val adaptive = rememberAdaptiveLayoutInfo()
@@ -139,6 +141,7 @@ fun InventoryListScreen(
     val searchOffsetX by animateFloatAsState(if (searchVisible) 0f else -64f, ActionStripTween, label = "inventorySearchOffset")
     val addAlpha by animateFloatAsState(if (addVisible) 1f else 0f, ActionStripTween, label = "inventoryAddAlpha")
     val addOffsetX by animateFloatAsState(if (addVisible) 0f else -64f, ActionStripTween, label = "inventoryAddOffset")
+    BackHandler { onBack() }
 
     val filteredItems = remember(items, searchQuery) {
         if (searchQuery.isBlank()) items
@@ -261,9 +264,9 @@ fun InventoryListScreen(
                                     ),
                                     isCompact = adaptive.isCompact,
                                     badgeText = "Incomplete",
-                                    swipeEnabled = false,
+                                    swipeEnabled = true,
                                     onClick = onIncompleteDraftClick,
-                                    onDeleteConfirmed = {}
+                                    onDeleteConfirmed = onDeleteIncompleteDraft
                                 )
                             }
                         }
@@ -790,6 +793,9 @@ private fun InventoryStatPill(
 }
 
 private fun formatCount(value: Int): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(value)
+
+
+
 
 
 

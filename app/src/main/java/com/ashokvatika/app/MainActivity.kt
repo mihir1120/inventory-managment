@@ -63,6 +63,9 @@ private val DashboardDraftSaver: Saver<DashboardDraft, List<Any?>> = Saver(
             it.selectedDateMillis,
             it.vendorPrice,
             it.sellingPrice,
+            it.priceValueAddition,
+            it.priceOthers,
+            it.priceMarkup,
             it.photoUri,
             it.saveStamp,
             it.saveResultLabel
@@ -81,9 +84,12 @@ private val DashboardDraftSaver: Saver<DashboardDraft, List<Any?>> = Saver(
             selectedDateMillis = it[8] as Long,
             vendorPrice = it[9] as Double,
             sellingPrice = it[10] as Double,
-            photoUri = it[11] as String?,
-            saveStamp = it[12] as String,
-            saveResultLabel = it[13] as String?
+            priceValueAddition = it[11] as String,
+            priceOthers = it[12] as String,
+            priceMarkup = it[13] as String,
+            photoUri = it[14] as String?,
+            saveStamp = it[15] as String,
+            saveResultLabel = it[16] as String?
         )
     }
 )
@@ -127,7 +133,7 @@ private fun AshokvatikaApp() {
     }
 
     fun hasIncompleteDraft(): Boolean {
-        return dashboardDraft.id == 0 && (
+        val hasStartedDraft = dashboardDraft.id == 0 && (
             dashboardDraft.productTitle != "Product Name" ||
             dashboardDraft.batch != 0 ||
             dashboardDraft.sale != 0 ||
@@ -137,8 +143,18 @@ private fun AshokvatikaApp() {
             dashboardDraft.vendorEmail.isNotBlank() ||
             dashboardDraft.vendorPrice != 0.0 ||
             dashboardDraft.sellingPrice != 0.0 ||
+            dashboardDraft.priceValueAddition.isNotBlank() ||
+            dashboardDraft.priceOthers.isNotBlank() ||
+            dashboardDraft.priceMarkup.isNotBlank() ||
             dashboardDraft.photoUri != null
         )
+        val requiredFieldsComplete =
+            dashboardDraft.batch > 0 &&
+            dashboardDraft.priceValueAddition.isNotBlank() &&
+            dashboardDraft.priceOthers.isNotBlank() &&
+            dashboardDraft.priceMarkup.isNotBlank()
+
+        return hasStartedDraft && !requiredFieldsComplete
     }
 
     fun openExistingItem(item: InventoryRecord) {
@@ -215,6 +231,7 @@ private fun AshokvatikaApp() {
                     onAddItem = { openNewEditor() },
                     onItemClick = { openExistingItem(it) },
                     onDeleteItem = ::deleteInventoryItem,
+                    onDeleteIncompleteDraft = { dashboardDraft = DashboardDraft() },
                     onIncompleteDraftClick = { currentScreen = AppScreen.Editor }
                 )
 
@@ -247,6 +264,9 @@ private fun InventoryRecord.toDashboardDraft(): DashboardDraft = DashboardDraft(
     selectedDateMillis = parseStorageDate(date),
     vendorPrice = unitPrice,
     sellingPrice = totalPrice,
+    priceValueAddition = "",
+    priceOthers = "",
+    priceMarkup = "",
     photoUri = photoUri,
     saveStamp = "save",
     saveResultLabel = null
@@ -257,3 +277,4 @@ private fun parseStorageDate(value: String): Long {
         SimpleDateFormat("dd-MM-yy", Locale.getDefault()).parse(value)?.time
     }.getOrNull() ?: System.currentTimeMillis()
 }
+

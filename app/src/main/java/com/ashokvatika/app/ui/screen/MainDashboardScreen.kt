@@ -72,12 +72,12 @@ private val MainDashboardGlass = Color(0x99FFFFFF)
 private val MainDashboardStroke = Color(0xBFFFFFFF)
 private val MainDashboardFont = FontFamily.SansSerif
 private val PressSpring = spring<Float>(dampingRatio = 0.72f, stiffness = 700f)
-private val HeaderFadeTween = tween<Float>(durationMillis = 1200, easing = LinearOutSlowInEasing)
-private val HeaderSlideTween = tween<Float>(durationMillis = 1200, easing = LinearOutSlowInEasing)
-private val TileLandingTween = tween<Float>(durationMillis = 1900, easing = LinearOutSlowInEasing)
-private val TileOffsetTween = tween<Dp>(durationMillis = 1900, easing = LinearOutSlowInEasing)
-private val PoweredByFadeTween = tween<Float>(durationMillis = 500, easing = LinearOutSlowInEasing)
-private val BrandLogoFadeTween = tween<Float>(durationMillis = 500, easing = LinearOutSlowInEasing)
+private val HeaderFadeTween = tween<Float>(durationMillis = 900, easing = LinearOutSlowInEasing)
+private val HeaderSlideTween = tween<Float>(durationMillis = 900, easing = LinearOutSlowInEasing)
+private val TileLandingTween = tween<Float>(durationMillis = 1600, easing = LinearOutSlowInEasing)
+private val TileOffsetTween = tween<Dp>(durationMillis = 1600, easing = LinearOutSlowInEasing)
+private val PoweredByFadeTween = tween<Float>(durationMillis = 200, easing = LinearOutSlowInEasing)
+private val BrandLogoFadeTween = tween<Float>(durationMillis = 200, easing = LinearOutSlowInEasing)
 
 data class MainDashboardModule(
     val title: String,
@@ -176,7 +176,7 @@ fun MainDashboardScreen(
     )
     val logoutAlpha by animateFloatAsState(
         targetValue = if (logoutVisible) 1f else 0f,
-        animationSpec = tween(durationMillis = 800, easing = LinearOutSlowInEasing),
+        animationSpec = tween(durationMillis = 500, easing = LinearOutSlowInEasing),
         label = "dashboardLogoutAlpha"
     )
 
@@ -509,4 +509,5 @@ private fun MainDashboardTile(
         )
     }
 }
+
 

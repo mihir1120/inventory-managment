@@ -116,6 +116,9 @@ data class DashboardDraft(
     val vendorPrice: Double = 0.0,
     val sellingPrice: Double = 0.0,
     val photoUri: String? = null,
+    val priceValueAddition: String = "",
+    val priceOthers: String = "",
+    val priceMarkup: String = "",
     val saveStamp: String = "save",
     val saveResultLabel: String? = null
 )
@@ -147,6 +150,9 @@ fun DashboardScreen(
     val vendorPrice = draft.vendorPrice
     val sellingPrice = draft.sellingPrice
     val photoUri = draft.photoUri
+    val priceValueAdditionInput = draft.priceValueAddition
+    val priceOthersInput = draft.priceOthers
+    val priceMarkupInput = draft.priceMarkup
     val saveStamp = draft.saveStamp
     val saveResultLabel = draft.saveResultLabel
 
@@ -157,11 +163,9 @@ fun DashboardScreen(
     var showDetailsDialog by remember { mutableStateOf(false) }
     var showPriceDialog by remember { mutableStateOf(false) }
     var showCheckoutDialog by remember { mutableStateOf(false) }
+    var showBackConfirmDialog by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
     var reopenDetailsAfterDatePicker by remember { mutableStateOf(false) }
-    var priceValueAdditionInput by rememberSaveable { mutableStateOf("") }
-    var priceOthersInput by rememberSaveable { mutableStateOf("") }
-    var priceMarkupInput by rememberSaveable { mutableStateOf("") }
     var checkoutQuantityInput by rememberSaveable { mutableStateOf("") }
     var checkoutDiscountInput by rememberSaveable { mutableStateOf("") }
     var checkoutPercentageInput by rememberSaveable { mutableStateOf("") }
@@ -244,15 +248,41 @@ fun DashboardScreen(
         }
     }
 
-    BackHandler(enabled = onBack != null) { onBack?.invoke() }
+    val saveCurrentProduct = {
+        val trimmedTitle = formatProductTitle(productTitle).ifBlank { "Product Name" }
+        onSaveInventory(
+            InventoryRecord(
+                id = draft.id,
+                title = trimmedTitle,
+                vendor = formatProductTitle(vendorName).ifBlank { "Vendor" },
+                vendorPhone = vendorPhone.trim(),
+                vendorEmail = vendorEmail.trim(),
+                vendorAddress = "",
+                vendorWebsite = "",
+                date = formatStorageDate(selectedDateMillis),
+                photoUri = photoUri,
+                batch = batch,
+                sale = sale,
+                rent = rent,
+                qtn = 0,
+                unitPrice = vendorPrice,
+                totalPrice = sellingPrice
+            )
+        )
+    }
 
+    val requestBackExit = {
+        if (onBack != null) showBackConfirmDialog = true
+    }
+
+    BackHandler(enabled = onBack != null) { requestBackExit() }
     Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(colors = listOf(DashboardBackground, Color(0xFFF8F5F0))))) {
         Column(
             modifier = Modifier.fillMaxSize().padding(start = adaptive.horizontalPadding, end = adaptive.horizontalPadding, top = topInset + 12.dp, bottom = bottomInset + 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(modifier = Modifier.fillMaxSize().widthIn(max = if (adaptive.isExpanded) 760.dp else adaptive.contentMaxWidth)) {
-                MinimalTopBar(onBack = onBack, isCompact = adaptive.isCompact)
+                MinimalTopBar(onBack = { requestBackExit() }, isCompact = adaptive.isCompact)
                 Spacer(modifier = Modifier.height(if (compactHeight) 8.dp else 12.dp))
                 ImageSelectorCard(
                     photoUri = photoUri,
@@ -324,40 +354,19 @@ fun DashboardScreen(
                         }
 
                         SaveButton(value = saveResultLabel ?: saveStamp, isCompact = adaptive.isCompact || compactHeight) {
-                            val trimmedTitle = formatProductTitle(productTitle).ifBlank { "Product Name" }
-                            val savedAt = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-                            onSaveInventory(
-                                InventoryRecord(
-                                    id = draft.id,
-                                    title = trimmedTitle,
-                                    vendor = formatProductTitle(vendorName).ifBlank { "Vendor" },
-                                    vendorPhone = vendorPhone.trim(),
-                                    vendorEmail = vendorEmail.trim(),
-                                    vendorAddress = "",
-                                    vendorWebsite = "",
-                                    date = formatStorageDate(selectedDateMillis),
-                                    photoUri = photoUri,
-                                    batch = batch,
-                                    sale = sale,
-                                    rent = rent,
-                                    qtn = 0,
-                                    unitPrice = vendorPrice,
-                                    totalPrice = sellingPrice
-                                )
-                            )
-                            onDraftChange(draft.copy(productTitle = trimmedTitle, saveStamp = savedAt, saveResultLabel = "saved $savedAt"))
+                            saveCurrentProduct()
+                        }
                         }
                     }
                 }
             }
         }
-    }
 
     if (inputTarget != null) {
         DashboardInputDialog(
             title = when (inputTarget) {
                 InputTarget.Title -> "Product Name"
-                InputTarget.Batch -> "Batch Quantity"
+                InputTarget.Batch -> "Batch Quantity *"
                 InputTarget.Sale -> "Sale Quantity"
                 InputTarget.Rent -> "Rent Quantity"
                 null -> ""
@@ -381,6 +390,52 @@ fun DashboardScreen(
         )
     }
 
+    if (showBackConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showBackConfirmDialog = false },
+            containerColor = DashboardOrange,
+            title = {},
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Confirm changes",
+                        textAlign = TextAlign.Center,
+                        style = dashboardTextStyle(30.sp, DashboardWhite, (-1.0).sp, FontWeight.Thin)
+                    )
+                }
+            },
+            confirmButton = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "No",
+                        modifier = Modifier.clickable {
+                            showBackConfirmDialog = false
+                            onBack?.invoke()
+                        },
+                        style = dashboardTextStyle(24.sp, DashboardWhite, (-0.6).sp, FontWeight.Thin)
+                    )
+                    Text(
+                        text = "Yes",
+                        modifier = Modifier.clickable {
+                            showBackConfirmDialog = false
+                            saveCurrentProduct()
+                        },
+                        style = dashboardTextStyle(24.sp, DashboardWhite, (-1.0).sp, FontWeight.Bold)
+                    )
+                }
+            },
+            dismissButton = {},
+            shape = RoundedCornerShape(28.dp)
+        )
+    }
     if (showDetailsDialog) {
         var vendorNameInput by remember { mutableStateOf(vendorName.takeUnless { it == "Vendor" }.orEmpty()) }
         var landingPriceInput by remember { mutableStateOf(blankWhenZero(vendorPrice)) }
@@ -417,7 +472,7 @@ fun DashboardScreen(
         val priceResult = beforeMarkupPrice + (markupInput.toDoubleOrNull() ?: 0.0)
         val savePrice = {
             checkoutBasePrice = priceResult
-            onDraftChange(draft.copy(sellingPrice = priceResult))
+            onDraftChange(draft.copy(sellingPrice = priceResult, priceValueAddition = valueAdditionInput, priceOthers = othersInput, priceMarkup = markupInput))
             showPriceDialog = false
         }
 
@@ -428,9 +483,9 @@ fun DashboardScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(currencyText(priceResult), style = dashboardTextStyle(32.sp, DashboardOrangeDark, (-1.0).sp), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                     Text("Landing price ${currencyText(vendorPrice)}\nBefore markup ${currencyText(beforeMarkupPrice)}", style = dashboardTextStyle(16.sp, DashboardHint, (-0.3).sp))
-                    LargeInputField(valueAdditionInput, { priceValueAdditionInput = decimalInput(it) }, "Value Addition", keyboardType = KeyboardType.Decimal, autoFocus = true, onDone = savePrice)
-                    LargeInputField(othersInput, { priceOthersInput = decimalInput(it) }, "Others", keyboardType = KeyboardType.Decimal, onDone = savePrice)
-                    LargeInputField(markupInput, { priceMarkupInput = decimalInput(it) }, "Markup", keyboardType = KeyboardType.Decimal, onDone = savePrice)
+                    LargeInputField(valueAdditionInput, { onDraftChange(draft.copy(priceValueAddition = decimalInput(it))) }, "Value Addition *", keyboardType = KeyboardType.Decimal, autoFocus = true, onDone = savePrice)
+                    LargeInputField(othersInput, { onDraftChange(draft.copy(priceOthers = decimalInput(it))) }, "Others *", keyboardType = KeyboardType.Decimal, onDone = savePrice)
+                    LargeInputField(markupInput, { onDraftChange(draft.copy(priceMarkup = decimalInput(it))) }, "Markup *", keyboardType = KeyboardType.Decimal, onDone = savePrice)
                 }
             },
             confirmButton = {},
@@ -789,6 +844,10 @@ private fun decimalInput(value: String): String { val filtered = value.filter { 
 private fun formatStorageDate(timeMillis: Long): String = SimpleDateFormat("dd-MM-yy", Locale.getDefault()).format(Date(timeMillis))
 private fun persistUriPermission(context: Context, uri: Uri) { runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
 private fun createPersistentImageUri(context: Context): Uri { val imageDirectory = File(context.filesDir, "plant_images").apply { if (!exists()) mkdirs() }; val imageFile = File.createTempFile("dashboard_", ".jpg", imageDirectory); return androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imageFile) }
+
+
+
+
 
 
 
